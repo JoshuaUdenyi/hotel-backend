@@ -5,7 +5,7 @@ Usage: python scripts/seed.py
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from sqlalchemy import inspect, text
+from sqlalchemy import inspect
 from app import create_app, db
 from app.models import Staff, Room, Guest, Booking, Payment
 from datetime import date, timedelta
@@ -25,9 +25,6 @@ with app.app_context():
     # ── 1. Create tables ────────────────────────────────────────────────────
     print("⏳ Running db.create_all() …")
     db.create_all()
-
-    # Flush the DDL to the server and confirm the tables are visible.
-    db.session.execute(text("COMMIT"))
 
     inspector = inspect(db.engine)
     existing_tables = inspector.get_table_names()
