@@ -11,9 +11,12 @@ def create_app():
     app = Flask(__name__)
 
     # Config
-    app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get(
-        "DATABASE_URL", "sqlite:///hotel.db"
-    )
+    # Railway provides DATABASE_URL with the legacy "postgres://" scheme;
+    # SQLAlchemy 1.4+ requires "postgresql://".
+    database_url = os.environ.get("DATABASE_URL", "sqlite:///hotel.db")
+    if database_url.startswith("postgres://"):
+        database_url = database_url.replace("postgres://", "postgresql://", 1)
+    app.config["SQLALCHEMY_DATABASE_URI"] = database_url
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
     app.config["JWT_SECRET_KEY"] = os.environ.get("JWT_SECRET_KEY", "super-secret-change-in-prod")
 
